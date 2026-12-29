@@ -1,0 +1,66 @@
+/// One row per simulated SOC employee, plus rows for playbooks and unassigned work.
+table Analyst
+	lineageTag: c26e5131-474b-534d-8f3a-9363013643ff
+
+	column 'Analyst Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: ec4c129e-237b-5daa-9ca7-e47634eb2dd0
+		summarizeBy: none
+		sourceColumn: analyst_key
+
+		annotation SummarizationSetBy = User
+
+	column Analyst
+		dataType: string
+		lineageTag: 3f6d6261-0128-5476-b8b4-8b5e5d61a52e
+		summarizeBy: none
+		sourceColumn: analyst
+
+		annotation SummarizationSetBy = User
+
+	column 'Employee Code'
+		dataType: string
+		lineageTag: da476ea0-49a2-5b3c-99fd-9e49cd4e56e0
+		summarizeBy: none
+		sourceColumn: employee_code
+
+		annotation SummarizationSetBy = User
+
+	column 'Role Tier'
+		dataType: string
+		lineageTag: 3f0558a2-4143-5819-9b5c-bbd9a39f08dc
+		summarizeBy: none
+		sourceColumn: role_tier
+
+		annotation SummarizationSetBy = User
+
+	column 'Analyst Shift'
+		dataType: string
+		lineageTag: 62acd168-f202-5b63-b93c-6b4c7c022dcd
+		summarizeBy: none
+		sourceColumn: analyst_shift
+
+		annotation SummarizationSetBy = User
+
+	column 'Team Lead'
+		dataType: string
+		lineageTag: fe34fdc6-fe8f-5ab6-a67e-abbe7c248042
+		summarizeBy: none
+		sourceColumn: team_lead
+
+		annotation SummarizationSetBy = User
+
+	partition Analyst = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="dim_analyst"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

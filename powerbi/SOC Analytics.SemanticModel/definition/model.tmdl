@@ -1,0 +1,31 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["ServerName", "DatabaseName", "Date", "Hour", "Client", "Asset", "Threat Category", "Severity", "Analyst", "Incident", "Incident Detector", "Incident Technique", "Incident Indicator", "Status Time", "Timeline", "Vulnerability", "Trend Metric", "Key Measures"]
+
+ref table Date
+ref table Hour
+ref table Client
+ref table Asset
+ref table 'Threat Category'
+ref table Severity
+ref table Analyst
+ref table Incident
+ref table 'Incident Detector'
+ref table 'Incident Technique'
+ref table 'Incident Indicator'
+ref table 'Status Time'
+ref table Timeline
+ref table Vulnerability
+ref table 'Trend Metric'
+ref table 'Key Measures'
+
+ref cultureInfo en-US
+

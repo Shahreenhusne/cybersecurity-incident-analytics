@@ -1,0 +1,50 @@
+/// Everything that happened in an incident: real alerts, simulated steps and status changes.
+table Timeline
+	lineageTag: 544c6c5b-6f3f-56cc-b0a5-d0f8b55e8faa
+
+	column 'Incident Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0bf75a2d-7bb7-5434-b9ac-3a419242d88e
+		summarizeBy: none
+		sourceColumn: incident_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Time (UTC)'
+		dataType: dateTime
+		formatString: dd mmm hh:nn:ss
+		lineageTag: 46519035-6395-5788-8bc4-a430211bf06b
+		summarizeBy: none
+		sourceColumn: event_time
+
+		annotation SummarizationSetBy = User
+
+	column Source
+		dataType: string
+		lineageTag: 44ee86de-5aab-5bd6-8e81-92685867280a
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	column Detail
+		dataType: string
+		lineageTag: 2a637646-40b3-51a0-a3d6-5a3d3d979d04
+		summarizeBy: none
+		sourceColumn: detail
+
+		annotation SummarizationSetBy = User
+
+	partition Timeline = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="fact_timeline"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

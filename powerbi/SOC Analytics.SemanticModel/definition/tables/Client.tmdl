@@ -1,0 +1,53 @@
+/// One row per client organisation. Names are neutral labels; the service tier is simulated.
+table Client
+	lineageTag: 306a34e2-20fd-5b54-ad35-34bd93947764
+
+	column 'Client Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 3243b483-8a59-53b7-8bb3-9433b389b082
+		summarizeBy: none
+		sourceColumn: client_key
+
+		annotation SummarizationSetBy = User
+
+	column Client
+		dataType: string
+		lineageTag: b14e95c4-aae7-5a60-a382-c1d64c282478
+		summarizeBy: none
+		sourceColumn: client_name
+
+		annotation SummarizationSetBy = User
+
+	column 'Service Tier'
+		dataType: string
+		lineageTag: 05805178-fb6a-5684-80eb-10e88d7a2114
+		summarizeBy: none
+		sourceColumn: service_tier
+		sortByColumn: 'Tier No'
+
+		annotation SummarizationSetBy = User
+
+	column 'Tier No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b7206c58-2144-5578-8653-93ecd42271ae
+		summarizeBy: none
+		sourceColumn: tier_no
+
+		annotation SummarizationSetBy = User
+
+	partition Client = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="dim_client"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

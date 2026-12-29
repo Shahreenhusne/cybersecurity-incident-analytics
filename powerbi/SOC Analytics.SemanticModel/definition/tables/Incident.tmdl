@@ -1,0 +1,246 @@
+/// One row per incident. The main fact table.
+table Incident
+	lineageTag: 5fa4fc60-8dd1-526c-80cc-98898fd96110
+
+	column 'Incident Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 84028cdc-ab70-542b-af12-3e78a0eb7868
+		summarizeBy: none
+		sourceColumn: incident_key
+
+		annotation SummarizationSetBy = User
+
+	column Incident
+		dataType: string
+		lineageTag: 87e5b6ee-c084-52ef-abb0-52e6869c335a
+		summarizeBy: none
+		sourceColumn: incident
+
+		annotation SummarizationSetBy = User
+
+	column 'Client Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4d4eb6ef-401b-5239-82ef-dcaa98f224e0
+		summarizeBy: none
+		sourceColumn: client_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Asset Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 19e06503-ac00-5afc-acf1-c1440e60d7e0
+		summarizeBy: none
+		sourceColumn: asset_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Category Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 64ae5c63-9044-5205-b779-7b66b225d85b
+		summarizeBy: none
+		sourceColumn: category_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Severity Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 71d235c5-88ad-53b6-8bc0-f5a3d83b3103
+		summarizeBy: none
+		sourceColumn: severity_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Analyst Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9b135f7e-65bf-539c-bfc2-3aa7a15a9be5
+		summarizeBy: none
+		sourceColumn: analyst_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Detected Date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 0d66aa70-a3aa-510d-874d-cee7daee94f9
+		summarizeBy: none
+		sourceColumn: detected_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Resolved Date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: d6aaf812-85b7-5d06-8cec-d14a71ee9296
+		summarizeBy: none
+		sourceColumn: resolved_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Detected Hour'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 202f020b-e148-5284-b278-324a2702084c
+		summarizeBy: none
+		sourceColumn: detected_hour
+
+		annotation SummarizationSetBy = User
+
+	column 'Detected (UTC)'
+		dataType: dateTime
+		formatString: dd mmm hh:nn
+		lineageTag: 6252ccbb-5206-5fc3-abdb-f1c1c82907ff
+		summarizeBy: none
+		sourceColumn: detected_time
+
+		annotation SummarizationSetBy = User
+
+	column 'Resolved (UTC)'
+		dataType: dateTime
+		formatString: dd mmm hh:nn
+		lineageTag: 0eea2b3e-3258-5e40-933c-7d526607f075
+		summarizeBy: none
+		sourceColumn: resolved_time
+
+		annotation SummarizationSetBy = User
+
+	column 'SLA Due (UTC)'
+		dataType: dateTime
+		formatString: dd mmm hh:nn
+		lineageTag: 0ccbb7bf-f733-5373-a94d-c4050c317dc9
+		summarizeBy: none
+		sourceColumn: due_time
+
+		annotation SummarizationSetBy = User
+
+	column 'Triage Grade'
+		dataType: string
+		lineageTag: 4afe0f1e-235f-5e55-bc37-a49849f392bc
+		summarizeBy: none
+		sourceColumn: triage_grade
+
+		annotation SummarizationSetBy = User
+
+	column 'Handling Mode'
+		dataType: string
+		lineageTag: 82bd21e7-ab36-5eb3-ac33-879383d921e7
+		summarizeBy: none
+		sourceColumn: handling_mode
+
+		annotation SummarizationSetBy = User
+
+	column 'Current Status'
+		dataType: string
+		lineageTag: 6d48f080-afe0-5acf-84b6-9eb02335bf9b
+		summarizeBy: none
+		sourceColumn: current_status
+
+		annotation SummarizationSetBy = User
+
+	column 'Alert Count'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4ffafe72-cc37-5b22-8dd1-b06df45086c2
+		summarizeBy: none
+		sourceColumn: alert_count
+
+		annotation SummarizationSetBy = User
+
+	column 'Detect Hours'
+		dataType: double
+		isHidden
+		lineageTag: fd6fc501-0f70-514d-aae9-5857bfec54e6
+		summarizeBy: none
+		sourceColumn: detect_hours
+
+		annotation SummarizationSetBy = User
+
+	column 'Ack Minutes'
+		dataType: double
+		isHidden
+		lineageTag: ab9a9b61-340e-5142-b723-51e70b42f10c
+		summarizeBy: none
+		sourceColumn: ack_minutes
+
+		annotation SummarizationSetBy = User
+
+	column 'Resolve Hours'
+		dataType: double
+		isHidden
+		lineageTag: 2e660254-b1b7-5a4c-80d7-28133915f21b
+		summarizeBy: none
+		sourceColumn: resolve_hours
+
+		annotation SummarizationSetBy = User
+
+	column 'SLA Outcome'
+		dataType: string
+		lineageTag: 3637a69d-ba7d-5467-89b2-f0ce66b5edd8
+		summarizeBy: none
+		sourceColumn: sla_outcome
+
+		annotation SummarizationSetBy = User
+
+	column 'Pick-up Outcome'
+		dataType: string
+		lineageTag: c8df219a-9ed4-5a43-a5e2-3ae97fdc49ca
+		summarizeBy: none
+		sourceColumn: pickup_outcome
+
+		annotation SummarizationSetBy = User
+
+	column 'Breach Cause'
+		dataType: string
+		lineageTag: 584a4723-d925-5eda-9c22-06e4e8b5f2da
+		summarizeBy: none
+		sourceColumn: breach_cause
+
+		annotation SummarizationSetBy = User
+
+	column Recurrence
+		dataType: string
+		lineageTag: 5195f9e6-bb63-550c-81fb-2edfd147bebb
+		summarizeBy: none
+		sourceColumn: recurrence
+
+		annotation SummarizationSetBy = User
+
+	column 'Noise Rule'
+		dataType: string
+		lineageTag: 8158f65c-c18c-545d-8398-324c15b5d6b8
+		summarizeBy: none
+		sourceColumn: noise_rule
+
+		annotation SummarizationSetBy = User
+
+	partition Incident = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="fact_incident"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

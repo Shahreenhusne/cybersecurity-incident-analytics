@@ -1,0 +1,12 @@
+/// PostgreSQL server. Add the port if it is not 5432, for example localhost:5433.
+expression ServerName = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: fde8d128-138b-5812-9ecf-eb33922004bb
+
+	annotation PBI_ResultType = Text
+
+/// Database created by scripts/run_pipeline.py.
+expression DatabaseName = "soc_analytics" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e786ef04-267f-5d2a-aa37-79629c2782e2
+
+	annotation PBI_ResultType = Text
+

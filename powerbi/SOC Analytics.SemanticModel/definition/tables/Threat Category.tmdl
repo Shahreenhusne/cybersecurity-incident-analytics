@@ -1,0 +1,42 @@
+/// One row per GUIDE threat category.
+table 'Threat Category'
+	lineageTag: cf99278f-d55e-5a7a-a48b-344b99f88796
+
+	column 'Category Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 443880f2-5c7f-543c-b997-579c07b8552f
+		summarizeBy: none
+		sourceColumn: category_key
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		lineageTag: fc4b5c44-4bcf-5f33-9362-6042812bb5b4
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	column 'Category Group'
+		dataType: string
+		lineageTag: 4b049a21-e187-506d-96e5-598cbf809706
+		summarizeBy: none
+		sourceColumn: category_group
+
+		annotation SummarizationSetBy = User
+
+	partition 'Threat Category' = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="dim_threat_category"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

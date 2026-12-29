@@ -1,0 +1,93 @@
+/// One row per device, plus a row for incidents without a device. Devices are real; their details are simulated.
+table Asset
+	lineageTag: 8b244671-9a7a-5d10-a892-1259b6ae89d4
+
+	column 'Asset Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 7f493677-7a3d-5055-9768-74b32c39d7d3
+		summarizeBy: none
+		sourceColumn: asset_key
+
+		annotation SummarizationSetBy = User
+
+	column Asset
+		dataType: string
+		lineageTag: 61d8c4c8-6453-5723-aa07-8d39c9325ff1
+		summarizeBy: none
+		sourceColumn: asset_name
+
+		annotation SummarizationSetBy = User
+
+	column 'Asset Client'
+		dataType: string
+		lineageTag: d8daf266-8749-5fcd-81c1-38ed9ade0826
+		summarizeBy: none
+		sourceColumn: asset_client
+
+		annotation SummarizationSetBy = User
+
+	column 'Asset Type'
+		dataType: string
+		lineageTag: 931d6080-e061-5d18-9529-b0076d59a1d0
+		summarizeBy: none
+		sourceColumn: asset_type
+
+		annotation SummarizationSetBy = User
+
+	column Platform
+		dataType: string
+		lineageTag: 3e432bec-59d4-5ed2-a6c2-0a33681d34fd
+		summarizeBy: none
+		sourceColumn: platform
+
+		annotation SummarizationSetBy = User
+
+	column Department
+		dataType: string
+		lineageTag: 9468c70e-8aec-5e9b-9efb-4a41b596f818
+		summarizeBy: none
+		sourceColumn: department
+
+		annotation SummarizationSetBy = User
+
+	column 'Criticality No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7fc425c0-2808-5ee0-8008-413cf2f0d713
+		summarizeBy: none
+		sourceColumn: criticality_no
+
+		annotation SummarizationSetBy = User
+
+	column Criticality
+		dataType: string
+		lineageTag: 5a5c770d-45e6-5811-b78f-678f2f048de9
+		summarizeBy: none
+		sourceColumn: criticality
+		sortByColumn: 'Criticality No'
+
+		annotation SummarizationSetBy = User
+
+	column Exposure
+		dataType: string
+		lineageTag: 5b7786bf-e59a-538e-8554-074169c32cc9
+		summarizeBy: none
+		sourceColumn: exposure
+
+		annotation SummarizationSetBy = User
+
+	partition Asset = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="dim_asset"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

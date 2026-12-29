@@ -1,0 +1,44 @@
+/// One row per incident and detector. Needed because one incident can involve several detectors.
+table 'Incident Detector'
+	lineageTag: 70f5b604-8eff-5247-ada2-84620fc360af
+
+	column 'Incident Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1bc3cd7f-ff08-5f2e-895f-09c369028aed
+		summarizeBy: none
+		sourceColumn: incident_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Detector ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5db481b0-0278-5c0e-ada4-0baf7d1ddde9
+		summarizeBy: none
+		sourceColumn: detector_id
+
+		annotation SummarizationSetBy = User
+
+	column Detector
+		dataType: string
+		lineageTag: 1368c27d-7169-55ea-a343-761f8ce70314
+		summarizeBy: none
+		sourceColumn: detector
+		sortByColumn: 'Detector ID'
+
+		annotation SummarizationSetBy = User
+
+	partition 'Incident Detector' = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="fact_incident_detector"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

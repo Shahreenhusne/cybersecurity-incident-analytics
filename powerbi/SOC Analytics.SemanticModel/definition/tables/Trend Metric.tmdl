@@ -1,0 +1,30 @@
+/// Choices for the trend chart. Not related to any other table on purpose.
+table 'Trend Metric'
+	lineageTag: fd50c78a-f0f2-5541-98d3-b3f4b3a5a7ab
+
+	column Metric
+		dataType: string
+		lineageTag: 9976b50a-25a8-5205-8d47-3dd045e4feff
+		summarizeBy: none
+		sourceColumn: Metric
+		sortByColumn: 'Metric No'
+
+		annotation SummarizationSetBy = User
+
+	column 'Metric No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0b675552-babc-57f4-9837-e9ad3ac69298
+		summarizeBy: none
+		sourceColumn: Metric No
+
+		annotation SummarizationSetBy = User
+
+	partition 'Trend Metric' = m
+		mode: import
+		source =
+				#table(type table [Metric = text, #"Metric No" = Int64.Type], {{"Incidents", 1}, {"Confirmed incidents", 2}, {"False positives", 3}, {"Backlog (simulated)", 4}, {"SLA breaches (simulated)", 5}})
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,54 @@
+/// One row per hour of the day (UTC), with the SOC shift.
+table Hour
+	lineageTag: b6f98eb2-3480-55f7-8e65-e114c90e935b
+
+	column 'Hour No'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: f1f10850-04f7-5b80-a96e-64e6cf8512d8
+		summarizeBy: none
+		sourceColumn: hour
+
+		annotation SummarizationSetBy = User
+
+	column Hour
+		dataType: string
+		lineageTag: d241ea96-0c92-5a8b-8ae5-9aedc497fdd4
+		summarizeBy: none
+		sourceColumn: hour_label
+		sortByColumn: 'Hour No'
+
+		annotation SummarizationSetBy = User
+
+	column Shift
+		dataType: string
+		lineageTag: 728b61ec-22f5-5fd1-87ca-2a73825907e7
+		summarizeBy: none
+		sourceColumn: shift
+		sortByColumn: 'Shift No'
+
+		annotation SummarizationSetBy = User
+
+	column 'Shift No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dbf4edfa-543b-5578-8dff-febecf2e39de
+		summarizeBy: none
+		sourceColumn: shift_no
+
+		annotation SummarizationSetBy = User
+
+	partition Hour = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="dim_hour"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

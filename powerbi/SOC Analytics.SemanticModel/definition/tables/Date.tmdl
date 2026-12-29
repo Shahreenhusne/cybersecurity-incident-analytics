@@ -1,0 +1,83 @@
+/// One row per day in the two-week study period. Marked as the date table.
+table Date
+	lineageTag: a673cbfc-9380-5e9a-b414-98818ad095b4
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 7284ff2e-b5db-56ac-894c-b97e9eab5bf7
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Day
+		dataType: string
+		lineageTag: 477b374c-42d6-5ec8-9460-b4bcce41a2b6
+		summarizeBy: none
+		sourceColumn: day_label
+		sortByColumn: Date
+
+		annotation SummarizationSetBy = User
+
+	column Weekday
+		dataType: string
+		lineageTag: e8cb7001-f65e-55c1-ac83-764a47025a24
+		summarizeBy: none
+		sourceColumn: weekday
+		sortByColumn: 'Weekday No'
+
+		annotation SummarizationSetBy = User
+
+	column 'Weekday No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6874d467-e274-59f5-9b2b-c3a6a82c1938
+		summarizeBy: none
+		sourceColumn: weekday_no
+
+		annotation SummarizationSetBy = User
+
+	column 'Week No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 696f3833-e092-55ca-99d8-f09f164349e4
+		summarizeBy: none
+		sourceColumn: week_no
+
+		annotation SummarizationSetBy = User
+
+	column Week
+		dataType: string
+		lineageTag: a093f473-79f4-529a-99d4-18eecef733f8
+		summarizeBy: none
+		sourceColumn: week_label
+		sortByColumn: 'Week No'
+
+		annotation SummarizationSetBy = User
+
+	column 'Day Type'
+		dataType: string
+		lineageTag: 53aa7fc5-c940-5a76-a41b-7e962cb75f15
+		summarizeBy: none
+		sourceColumn: day_type
+
+		annotation SummarizationSetBy = User
+
+	partition Date = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="dim_date"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,51 @@
+/// One row per incident and indicator, for indicators seen at two or more clients.
+table 'Incident Indicator'
+	lineageTag: 6ef2d219-14c7-5442-8281-ca165a5e619a
+
+	column 'Incident Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6f6679b8-d812-5a74-88de-e9dc8c9f0879
+		summarizeBy: none
+		sourceColumn: incident_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Indicator Client Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cc510b8f-aeea-5fb6-b4ea-9f4929693636
+		summarizeBy: none
+		sourceColumn: indicator_client_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Indicator Type'
+		dataType: string
+		lineageTag: 3c87efb3-d3b9-58b5-b5c5-aedf24632170
+		summarizeBy: none
+		sourceColumn: indicator_type
+
+		annotation SummarizationSetBy = User
+
+	column Indicator
+		dataType: string
+		lineageTag: 6acf542d-eac8-5571-b643-f5b0b9bee436
+		summarizeBy: none
+		sourceColumn: indicator
+
+		annotation SummarizationSetBy = User
+
+	partition 'Incident Indicator' = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="fact_incident_indicator"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,49 @@
+/// One row per incident and MITRE ATT&CK technique, rolled up to the parent technique.
+table 'Incident Technique'
+	lineageTag: d37c9419-7ff0-59a7-b458-478c3a59e697
+
+	column 'Incident Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4a3125a6-4623-5745-8723-448c6c72ca63
+		summarizeBy: none
+		sourceColumn: incident_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Technique ID'
+		dataType: string
+		lineageTag: 18dcedc8-c31f-5598-9681-eb6c0da6fc1d
+		summarizeBy: none
+		sourceColumn: technique_id
+
+		annotation SummarizationSetBy = User
+
+	column Technique
+		dataType: string
+		lineageTag: 080633dd-1f09-573b-8d48-e93582387a58
+		summarizeBy: none
+		sourceColumn: technique
+
+		annotation SummarizationSetBy = User
+
+	column Tactic
+		dataType: string
+		lineageTag: 1f224bf8-bfe8-532c-853e-d68764044767
+		summarizeBy: none
+		sourceColumn: tactic
+
+		annotation SummarizationSetBy = User
+
+	partition 'Incident Technique' = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="fact_incident_technique"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

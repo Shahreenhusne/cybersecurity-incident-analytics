@@ -1,0 +1,35 @@
+/// Severity levels in order. Severity is simulated by a stated rule.
+table Severity
+	lineageTag: fe5ea722-9cec-5415-b7f9-12ff70805cc4
+
+	column 'Severity Key'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: f5d146c8-a1cb-5a8f-b101-824fe642d0c3
+		summarizeBy: none
+		sourceColumn: severity_key
+
+		annotation SummarizationSetBy = User
+
+	column Severity
+		dataType: string
+		lineageTag: bcd86e6a-a358-57e0-9d1b-6803e4728c90
+		summarizeBy: none
+		sourceColumn: severity
+		sortByColumn: 'Severity Key'
+
+		annotation SummarizationSetBy = User
+
+	partition Severity = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="dim_severity"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

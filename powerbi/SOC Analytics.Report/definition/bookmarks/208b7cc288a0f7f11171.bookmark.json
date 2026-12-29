@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "SOC Executive Overview: Chart",
+  "name": "208b7cc288a0f7f11171",
+  "options": {
+    "targetVisualNames": [
+      "32b95ea47aa0bee965c5",
+      "404f383de0fe0efa6133"
+    ],
+    "suppressData": true,
+    "suppressDisplay": false,
+    "suppressActiveSection": true,
+    "applyOnlyToTargetVisuals": false
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "1432b296f20f750e9740",
+    "sections": {
+      "1432b296f20f750e9740": {
+        "visualContainers": {
+          "32b95ea47aa0bee965c5": {
+            "singleVisual": {}
+          },
+          "404f383de0fe0efa6133": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

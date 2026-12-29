@@ -1,0 +1,61 @@
+relationship 5e0c16b9-2466-50cf-af71-4511b907d854
+	fromColumn: Incident.'Detected Date'
+	toColumn: Date.Date
+
+relationship d79c333f-87b9-555c-a62f-6816ab78d1f5
+	isActive: false
+	fromColumn: Incident.'Resolved Date'
+	toColumn: Date.Date
+
+relationship 112dada2-2c2b-512c-82d4-dade772398a8
+	fromColumn: Incident.'Detected Hour'
+	toColumn: Hour.'Hour No'
+
+relationship 6a8c002d-f764-5f96-be21-5b547f8a1961
+	fromColumn: Incident.'Client Key'
+	toColumn: Client.'Client Key'
+
+relationship 326e5322-dc46-5c51-970c-4908c21b6000
+	fromColumn: Incident.'Asset Key'
+	toColumn: Asset.'Asset Key'
+
+relationship 06fbbe88-8dbd-5b0b-8563-936470f50fd4
+	fromColumn: Incident.'Category Key'
+	toColumn: 'Threat Category'.'Category Key'
+
+relationship 64559f56-564e-5e8e-b4dc-1a2c3ac4c2d4
+	fromColumn: Incident.'Severity Key'
+	toColumn: Severity.'Severity Key'
+
+relationship cfe0779e-799f-5788-b917-6c04d2a51852
+	fromColumn: Incident.'Analyst Key'
+	toColumn: Analyst.'Analyst Key'
+
+relationship 0a9b1072-96dd-5fdc-a861-a52344ead544
+	fromColumn: 'Incident Detector'.'Incident Key'
+	toColumn: Incident.'Incident Key'
+
+relationship d3e29f94-34b9-5e00-aa75-5fc406e6e989
+	fromColumn: 'Incident Technique'.'Incident Key'
+	toColumn: Incident.'Incident Key'
+
+relationship 822ddbfd-e564-5e5a-9c0e-2c2e1233f37f
+	fromColumn: 'Incident Indicator'.'Incident Key'
+	toColumn: Incident.'Incident Key'
+
+relationship 78ac3cf1-3b57-56dd-bc92-5c8310c1c823
+	fromColumn: 'Status Time'.'Incident Key'
+	toColumn: Incident.'Incident Key'
+
+relationship c82c4bca-d668-5bf0-9e33-0379806178f0
+	fromColumn: Timeline.'Incident Key'
+	toColumn: Incident.'Incident Key'
+
+relationship b3b60e9c-3dee-5c7e-bfb1-956d5e76a98c
+	fromColumn: Vulnerability.'Asset Key'
+	toColumn: Asset.'Asset Key'
+
+relationship 2dc4babb-2ac5-5303-89f0-0d178324b4cd
+	fromColumn: Vulnerability.'Client Key'
+	toColumn: Client.'Client Key'
+

@@ -1,0 +1,11 @@
+{
+  "source_rows": 13664829,
+  "source_clients": 6115,
+  "source_incidents": 1033998,
+  "eligible_clients": 229,
+  "extract_rows": 658114,
+  "extract_clients": 63,
+  "extract_incidents": 42472,
+  "attack_techniques": 867,
+  "kev_rows": 1870
+}

@@ -1,0 +1,548 @@
+/// All measures. Descriptions say whether each one uses real or simulated data.
+table 'Key Measures'
+	lineageTag: 10b59f3c-aae7-5e25-9640-5a3604182b84
+
+	/// Real data. Counts rows of the incident table, one per incident.
+	measure Incidents = COUNTROWS ( 'Incident' )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: c7fddda0-156e-5c91-a976-c2796a2273d5
+
+	/// Real data. Counts true positives. KEEPFILTERS respects a grade already chosen on the page instead of replacing it.
+	measure 'Confirmed Incidents' = CALCULATE ( [Incidents], KEEPFILTERS ( 'Incident'[Triage Grade] = "True Positive" ) )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: afd7116c-855a-52f3-a5ad-f465aa7f818a
+
+	/// Real data. Counts incidents that analysts graded as false.
+	measure 'False Positives' = CALCULATE ( [Incidents], KEEPFILTERS ( 'Incident'[Triage Grade] = "False Positive" ) )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 1095fe9e-5462-5f07-a9bc-2b7fde231f18
+
+	/// Real data. Counts incidents that have a grade.
+	measure 'Graded Incidents' = CALCULATE ( [Incidents], KEEPFILTERS ( 'Incident'[Triage Grade] <> "Not graded" ) )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: b2ba5a3d-123d-52f2-a142-addaa889acec
+
+	/// Simulated data. Divides by the total of all severities still selected on the page.
+	measure 'Incident Share %' = DIVIDE ( [Incidents], CALCULATE ( [Incidents], ALLSELECTED ( 'Severity' ) ) )
+		formatString: 0.0%
+		displayFolder: 1 Volume
+		lineageTag: 56cc3413-e6df-5fa3-8c33-b249a896f13c
+
+	/// Real data. Finds the latest week in view and counts only that week.
+	measure 'Latest Week Incidents' =
+			VAR LatestWeek = MAX ( 'Date'[Week No] )
+			RETURN
+				CALCULATE ( [Incidents], KEEPFILTERS ( 'Date'[Week No] = LatestWeek ) )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 4c15be55-0ffb-5704-ba6f-f313db466c83
+
+	/// Real data. Clears the date filter, moves back one week and keeps the same weekdays. A single day is therefore compared with the same day last week.
+	measure 'Previous Week Incidents' =
+			VAR LatestWeek = MAX ( 'Date'[Week No] )
+			VAR SameWeekdays =
+				CALCULATETABLE ( VALUES ( 'Date'[Weekday No] ), KEEPFILTERS ( 'Date'[Week No] = LatestWeek ) )
+			RETURN
+				CALCULATE (
+					[Incidents],
+					REMOVEFILTERS ( 'Date' ),
+					'Date'[Week No] = LatestWeek - 1,
+					SameWeekdays
+				)
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: aea66ef5-6014-57f6-acf2-86fcb5ca80d4
+
+	/// Real data. Change against the previous week. DIVIDE returns blank for week 1, which has nothing before it.
+	measure 'Incident Growth %' =
+			VAR Previous = [Previous Week Incidents]
+			RETURN
+				DIVIDE ( [Latest Week Incidents] - Previous, Previous )
+		formatString: 0.0%
+		displayFolder: 1 Volume
+		lineageTag: cbcd2907-6143-566b-b5dd-b72bd013bcac
+
+	/// Real data. Counts every selected day up to the current one.
+	measure 'Running Total Incidents' =
+			VAR LastDay = MAX ( 'Date'[Date] )
+			RETURN
+				CALCULATE ( [Incidents], FILTER ( ALLSELECTED ( 'Date' ), 'Date'[Date] <= LastDay ) )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 92e718b7-c836-5e6b-9eb7-e8621c6c0c31
+
+	/// Real data. Confirmed incidents divided by graded incidents.
+	measure 'Confirmed %' = DIVIDE ( [Confirmed Incidents], [Graded Incidents] )
+		formatString: 0.0%
+		displayFolder: 2 Alert quality
+		lineageTag: b8b4f0e6-136c-5f26-8039-860818794ba1
+
+	/// Real data. False positives divided by graded incidents.
+	measure 'False Positive %' = DIVIDE ( [False Positives], [Graded Incidents] )
+		formatString: 0.0%
+		displayFolder: 2 Alert quality
+		lineageTag: 256ba664-3885-55d5-82e5-6f94b44c9f26
+
+	/// Real data. Average number of alerts grouped into one incident.
+	measure 'Alerts per Incident' = AVERAGE ( 'Incident'[Alert Count] )
+		formatString: #,0.0
+		displayFolder: 2 Alert quality
+		lineageTag: 9ecc5a54-dedd-532b-add5-50e8640e69be
+
+	/// Simulated data. Mean time to detect: average hours from the start of the activity to detection. Confirmed incidents only. AVERAGE skips unknown start times.
+	measure 'MTTD Hours' = CALCULATE ( AVERAGE ( 'Incident'[Detect Hours] ), KEEPFILTERS ( 'Incident'[Triage Grade] = "True Positive" ) )
+		formatString: #,0.0
+		displayFolder: 3 Response time
+		lineageTag: 019628c6-e345-50b4-8475-48556efcb7f5
+
+	/// Simulated data. Mean time to acknowledge: average minutes until an analyst picks the ticket up.
+	measure 'MTTA Minutes' = CALCULATE ( AVERAGE ( 'Incident'[Ack Minutes] ), KEEPFILTERS ( 'Incident'[Handling Mode] = "Analyst" ) )
+		formatString: #,0
+		displayFolder: 3 Response time
+		lineageTag: 3cffb99e-9347-5e89-be19-de1ec7924798
+
+	/// Simulated data. The middle pick-up time. Not affected by a few extreme waits.
+	measure 'Median Ack Minutes' = CALCULATE ( MEDIAN ( 'Incident'[Ack Minutes] ), KEEPFILTERS ( 'Incident'[Handling Mode] = "Analyst" ) )
+		formatString: #,0
+		displayFolder: 3 Response time
+		lineageTag: 5925f81d-7296-546b-9e69-d2fb14eef342
+
+	/// Simulated data. Mean time to resolve: average hours from detection to resolution, for confirmed incidents handled by analysts. Playbooks close in minutes and would flatter it.
+	measure 'MTTR Hours' =
+			CALCULATE (
+				AVERAGE ( 'Incident'[Resolve Hours] ),
+				KEEPFILTERS ( 'Incident'[Triage Grade] = "True Positive" ),
+				KEEPFILTERS ( 'Incident'[Handling Mode] = "Analyst" )
+			)
+		formatString: #,0.0
+		displayFolder: 3 Response time
+		lineageTag: 73ec0f9c-7251-5ddc-9731-f316cc6c0815
+
+	/// Simulated data. The middle resolution time, on the same incidents as MTTR.
+	measure 'Median Resolve Hours' =
+			CALCULATE (
+				MEDIAN ( 'Incident'[Resolve Hours] ),
+				KEEPFILTERS ( 'Incident'[Triage Grade] = "True Positive" ),
+				KEEPFILTERS ( 'Incident'[Handling Mode] = "Analyst" )
+			)
+		formatString: #,0.0
+		displayFolder: 3 Response time
+		lineageTag: 0e5057c1-f9bf-584c-a321-54014aa607e0
+
+	/// Simulated data. Nine out of ten incidents are resolved within this time.
+	measure 'P90 Resolve Hours' =
+			CALCULATE (
+				PERCENTILE.INC ( 'Incident'[Resolve Hours], 0.9 ),
+				KEEPFILTERS ( 'Incident'[Triage Grade] = "True Positive" ),
+				KEEPFILTERS ( 'Incident'[Handling Mode] = "Analyst" )
+			)
+		formatString: #,0.0
+		displayFolder: 3 Response time
+		lineageTag: 6317ba20-09c8-585d-bc45-0b3d3b4ae246
+
+	/// Simulated data. Share of picked-up incidents that met their pick-up target.
+	measure 'Pick-up In Target %' =
+			VAR InTarget = CALCULATE ( [Incidents], KEEPFILTERS ( 'Incident'[Pick-up Outcome] = "In target" ) )
+			VAR Late = CALCULATE ( [Incidents], KEEPFILTERS ( 'Incident'[Pick-up Outcome] = "Late" ) )
+			RETURN
+				DIVIDE ( InTarget, InTarget + Late )
+		formatString: 0.0%
+		displayFolder: 3 Response time
+		lineageTag: f7318bb9-87b0-560f-a453-ff68206e1919
+
+	/// Simulated data. Total hours incidents spent in each open status. Time after resolution is left out.
+	measure 'Status Hours' =
+			CALCULATE (
+				SUM ( 'Status Time'[Hours In Status] ),
+				KEEPFILTERS ( NOT 'Status Time'[Status] IN { "Resolved", "Closed" } ),
+				KEEPFILTERS ( 'Incident'[Handling Mode] = "Analyst" )
+			)
+		formatString: #,0
+		displayFolder: 3 Response time
+		lineageTag: 4c938e23-7861-56ac-b3a5-e7cf3631d85f
+
+	/// Simulated data. One status as a share of all open time.
+	measure 'Status Time %' = DIVIDE ( [Status Hours], CALCULATE ( [Status Hours], ALLSELECTED ( 'Status Time' ) ) )
+		formatString: 0.0%
+		displayFolder: 3 Response time
+		lineageTag: ef3aab80-9634-5213-8381-5360ee094d71
+
+	/// Simulated data. Actual hours divided by the hours the whole team would need for the same mix of severity and grade. SUMX walks through each combination, and REMOVEFILTERS brings in the team average. 1.00 is as expected, 1.20 is 20% slower.
+	measure 'Analyst Time Index' =
+			VAR Actual =
+				CALCULATE ( SUM ( 'Incident'[Resolve Hours] ), KEEPFILTERS ( 'Incident'[Handling Mode] = "Analyst" ) )
+			VAR Expected =
+				SUMX (
+					SUMMARIZE ( 'Incident', 'Severity'[Severity], 'Incident'[Triage Grade] ),
+					VAR Cases =
+						CALCULATE ( COUNT ( 'Incident'[Resolve Hours] ), KEEPFILTERS ( 'Incident'[Handling Mode] = "Analyst" ) )
+					VAR PeerAverage =
+						CALCULATE (
+							AVERAGE ( 'Incident'[Resolve Hours] ),
+							KEEPFILTERS ( 'Incident'[Handling Mode] = "Analyst" ),
+							REMOVEFILTERS ( 'Analyst' )
+						)
+					RETURN
+						Cases * PeerAverage
+				)
+			RETURN
+				DIVIDE ( Actual, Expected )
+		formatString: 0.00
+		displayFolder: 3 Response time
+		lineageTag: 85f681de-e4c6-5075-b823-39b6cdf79322
+
+	/// Simulated data. Analyst incidents resolved within the target.
+	measure 'SLA Met' =
+			CALCULATE (
+				[Incidents],
+				KEEPFILTERS ( 'Incident'[SLA Outcome] = "Met" ),
+				KEEPFILTERS ( 'Incident'[Handling Mode] = "Analyst" )
+			)
+		formatString: #,0
+		displayFolder: 4 SLA
+		lineageTag: 3fcb34bb-bfe1-5a5a-b89e-ea97cbe3bb24
+
+	/// Simulated data. Analyst incidents resolved late, or still open and already late.
+	measure 'SLA Breaches' =
+			CALCULATE (
+				[Incidents],
+				KEEPFILTERS ( 'Incident'[SLA Outcome] = "Breached" ),
+				KEEPFILTERS ( 'Incident'[Handling Mode] = "Analyst" )
+			)
+		formatString: #,0
+		displayFolder: 4 SLA
+		lineageTag: fbdb3fa0-6aeb-5c4b-b067-92405a56b808
+
+	/// Simulated data. Met divided by all judged incidents. Open incidents still in time are in neither side.
+	measure 'SLA Compliance %' = DIVIDE ( [SLA Met], [SLA Met] + [SLA Breaches] )
+		formatString: 0.0%
+		displayFolder: 4 SLA
+		lineageTag: d6e12004-4a8e-5a19-a197-ba0dc4d118ab
+
+	/// Simulated data. A fixed management target, kept in one place.
+	measure 'SLA Target %' = 0.95
+		formatString: 0.0%
+		displayFolder: 4 SLA
+		lineageTag: 18df8e06-a7e2-5ba8-b708-3c60a5102ff8
+
+	/// Simulated data. Percentage points above or below target. Stays blank where there is nothing to judge.
+	measure 'SLA Gap' = IF ( NOT ISBLANK ( [SLA Compliance %] ), [SLA Compliance %] - [SLA Target %] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 4 SLA
+		lineageTag: 775fea2b-ede4-5bc2-b2ca-a0220a6b58d1
+
+	/// Simulated data. One cause as a share of all breaches.
+	measure 'Breach Share %' = DIVIDE ( [SLA Breaches], CALCULATE ( [SLA Breaches], ALLSELECTED ( 'Incident'[Breach Cause] ) ) )
+		formatString: 0.0%
+		displayFolder: 4 SLA
+		lineageTag: abdee63c-545f-5677-acec-82753093b499
+
+	/// Simulated data. Incidents detected by the end of the last day in view and not finally resolved by then. REMOVEFILTERS is needed so older incidents are still counted.
+	measure Backlog =
+			VAR LastDay = MAX ( 'Date'[Date] )
+			RETURN
+				CALCULATE (
+					[Incidents],
+					REMOVEFILTERS ( 'Date' ),
+					'Incident'[Detected Date] <= LastDay,
+					ISBLANK ( 'Incident'[Resolved Date] ) || 'Incident'[Resolved Date] > LastDay
+				)
+		formatString: #,0
+		displayFolder: 5 Backlog
+		lineageTag: 2fcb7207-8372-5ac0-9527-33a163bfe9e1
+
+	/// Simulated data. Counts by the day an incident was resolved, using the inactive relationship to the date table.
+	measure 'Resolved Incidents' =
+			CALCULATE (
+				[Incidents],
+				USERELATIONSHIP ( 'Incident'[Resolved Date], 'Date'[Date] ),
+				NOT ISBLANK ( 'Incident'[Resolved Date] )
+			)
+		formatString: #,0
+		displayFolder: 5 Backlog
+		lineageTag: c67cd98f-f0e5-5141-a2d1-272de7ad7ce5
+
+	/// Simulated data. New incidents minus resolved incidents.
+	measure 'Net Backlog Change' = [Incidents] - [Resolved Incidents]
+		formatString: +#,0;-#,0;0
+		displayFolder: 5 Backlog
+		lineageTag: 0eb4ad93-58c0-5f59-905a-940a89b75769
+
+	/// Real data. Confirmed week 2 incidents with a known device. Only these have a full week before them to check.
+	measure 'Recurrence Tested' = CALCULATE ( [Incidents], KEEPFILTERS ( 'Incident'[Recurrence] <> "Not tested" ) )
+		formatString: #,0
+		displayFolder: 6 Recurrence
+		lineageTag: 31a2c210-0421-53b0-b0f5-5b5ceeb29ee5
+
+	/// Real data. Tested incidents where the same device had the same confirmed threat 1 to 7 days earlier.
+	measure 'Repeat Incidents' = CALCULATE ( [Incidents], KEEPFILTERS ( 'Incident'[Recurrence] = "Repeat" ) )
+		formatString: #,0
+		displayFolder: 6 Recurrence
+		lineageTag: 1b624f1e-505a-5f13-aadf-6488eccc73c1
+
+	/// Real data. Repeats divided by tested incidents.
+	measure 'Recurrence Rate %' = DIVIDE ( [Repeat Incidents], [Recurrence Tested] )
+		formatString: 0.0%
+		displayFolder: 6 Recurrence
+		lineageTag: 54b5e928-dd3e-557b-aa77-14b7f8d68914
+
+	/// Real data. Distinct incidents a detector took part in. Totals stay correct when an incident has several detectors.
+	measure 'Detector Incidents' = DISTINCTCOUNT ( 'Incident Detector'[Incident Key] )
+		formatString: #,0
+		displayFolder: 7 Threats
+		lineageTag: 1e1a58a5-8b03-55b6-a852-157759360efd
+
+	/// Real data. False positives that involve the detector.
+	measure 'Detector False Positives' = CALCULATE ( [Detector Incidents], KEEPFILTERS ( 'Incident'[Triage Grade] = "False Positive" ) )
+		formatString: #,0
+		displayFolder: 7 Threats
+		lineageTag: a3a22910-2a55-5750-8a42-c61c87d35883
+
+	/// Real data. Share of the detector's graded incidents that were false.
+	measure 'Detector False Positive %' =
+			DIVIDE (
+				[Detector False Positives],
+				CALCULATE ( [Detector Incidents], KEEPFILTERS ( 'Incident'[Triage Grade] <> "Not graded" ) )
+			)
+		formatString: 0.0%
+		displayFolder: 7 Threats
+		lineageTag: 6137ce48-698f-5120-9d33-4ea0190292cc
+
+	/// Real data. The detector filter does not reach the incident table, so the denominator stays at all false positives.
+	measure 'Detector Share of False Positives %' = DIVIDE ( [Detector False Positives], [False Positives] )
+		formatString: 0.0%
+		displayFolder: 7 Threats
+		lineageTag: 7d5182d7-5aed-5bcf-8ad1-7eb50bc87e6d
+
+	/// Real data. Clients where the detector fired. CROSSFILTER turns on two-way filtering for this measure only, which avoids a permanent two-way relationship.
+	measure 'Detector Clients' =
+			CALCULATE (
+				DISTINCTCOUNT ( 'Incident'[Client Key] ),
+				CROSSFILTER ( 'Incident Detector'[Incident Key], 'Incident'[Incident Key], BOTH )
+			)
+		formatString: #,0
+		displayFolder: 7 Threats
+		lineageTag: 97fc0596-036e-52d1-9e2e-4cadd7d3682d
+
+	/// Real data. Confirmed incidents tagged with a MITRE technique.
+	measure 'Technique Incidents' =
+			CALCULATE (
+				DISTINCTCOUNT ( 'Incident Technique'[Incident Key] ),
+				KEEPFILTERS ( 'Incident'[Triage Grade] = "True Positive" )
+			)
+		formatString: #,0
+		displayFolder: 7 Threats
+		lineageTag: dd5a3e9c-c0f6-54e9-bae0-23b4a433ca72
+
+	/// Real data. Number of clients where a shared indicator was seen.
+	measure 'Indicator Clients' = DISTINCTCOUNT ( 'Incident Indicator'[Indicator Client Key] )
+		formatString: #,0
+		displayFolder: 7 Threats
+		lineageTag: 0bac5365-7fe3-58ad-9c62-6d54a34edabc
+
+	/// Real data. Distinct incidents that contain the indicator.
+	measure 'Indicator Incidents' = DISTINCTCOUNT ( 'Incident Indicator'[Incident Key] )
+		formatString: #,0
+		displayFolder: 7 Threats
+		lineageTag: f0ce3a97-d8f9-573f-a06d-ef8a8fc00c04
+
+	/// Real data. Share of those incidents that were confirmed.
+	measure 'Indicator Confirmed %' =
+			DIVIDE (
+				CALCULATE ( [Indicator Incidents], KEEPFILTERS ( 'Incident'[Triage Grade] = "True Positive" ) ),
+				[Indicator Incidents]
+			)
+		formatString: 0.0%
+		displayFolder: 7 Threats
+		lineageTag: 7768c1c9-d54f-5c73-9de0-02e2fe6d00c9
+
+	/// Real data. Distinct devices, without the "no device" row.
+	measure 'Devices With Incidents' = CALCULATE ( DISTINCTCOUNT ( 'Incident'[Asset Key] ), KEEPFILTERS ( 'Incident'[Asset Key] <> -1 ) )
+		formatString: #,0
+		displayFolder: 8 Assets and vulnerabilities
+		lineageTag: 4e81a87e-e679-5271-a679-a730cd1ea002
+
+	/// Real data. Incidents with a known device.
+	measure 'Device Incidents' = CALCULATE ( [Incidents], KEEPFILTERS ( 'Incident'[Asset Key] <> -1 ) )
+		formatString: #,0
+		displayFolder: 8 Assets and vulnerabilities
+		lineageTag: b2e40212-f43e-540e-96bf-5cbc5d6f5476
+
+	/// Real data. Builds a table of devices with their incident counts, keeps the busiest 10% and divides by the total. The key breaks ties so the result is stable.
+	measure 'Top 10% Device Share' =
+			VAR Devices =
+				ADDCOLUMNS (
+					FILTER ( VALUES ( 'Incident'[Asset Key] ), 'Incident'[Asset Key] <> -1 ),
+					"@Incidents", [Incidents]
+				)
+			VAR TopCount = ROUNDUP ( COUNTROWS ( Devices ) * 0.1, 0 )
+			VAR TopDevices = TOPN ( TopCount, Devices, [@Incidents], DESC, 'Incident'[Asset Key], ASC )
+			RETURN
+				DIVIDE ( SUMX ( TopDevices, [@Incidents] ), SUMX ( Devices, [@Incidents] ) )
+		formatString: 0.0%
+		displayFolder: 8 Assets and vulnerabilities
+		lineageTag: 1818b9e9-3e2b-5164-a0d0-4899e981729c
+
+	/// Simulated data. Exploited weaknesses found and not yet fixed.
+	measure 'Open Findings' = CALCULATE ( COUNTROWS ( 'Vulnerability' ), KEEPFILTERS ( 'Vulnerability'[Finding Status] = "Open" ) )
+		formatString: #,0
+		displayFolder: 8 Assets and vulnerabilities
+		lineageTag: 176d4cc8-5b51-57d2-b092-8ea9c244c335
+
+	/// Simulated data. Devices with at least one open finding.
+	measure 'Devices Exposed' = CALCULATE ( DISTINCTCOUNT ( 'Vulnerability'[Asset Key] ), KEEPFILTERS ( 'Vulnerability'[Finding Status] = "Open" ) )
+		formatString: #,0
+		displayFolder: 8 Assets and vulnerabilities
+		lineageTag: dca33bfa-b021-52ec-a5bb-6cd12e2a1ac4
+
+	/// Simulated data. Open findings older than 30 days.
+	measure 'Open Over 30 Days' = CALCULATE ( [Open Findings], KEEPFILTERS ( 'Vulnerability'[Days Open] > 30 ) )
+		formatString: #,0
+		displayFolder: 8 Assets and vulnerabilities
+		lineageTag: 02e8c938-1bfd-507e-a91b-3a5241a7dfc5
+
+	/// Simulated data. Open findings that CISA links to ransomware campaigns.
+	measure 'Open Ransomware Findings' = CALCULATE ( [Open Findings], KEEPFILTERS ( 'Vulnerability'[Ransomware Linked] = "Yes" ) )
+		formatString: #,0
+		displayFolder: 8 Assets and vulnerabilities
+		lineageTag: 7e48956a-fb40-543f-9ef3-d3a1f5fcb3eb
+
+	/// Simulated data. The same points as SQL query Q32. It is blank for totals, because adding scores of different devices has no meaning.
+	measure 'Patch Priority Score' =
+			VAR Findings = [Open Findings]
+			VAR CriticalityPoints = ( 5 - SELECTEDVALUE ( 'Asset'[Criticality No] ) ) * 10
+			VAR ExposurePoints = IF ( SELECTEDVALUE ( 'Asset'[Exposure] ) = "Internet facing", 20, 0 )
+			VAR IncidentPoints = MIN ( [Confirmed Incidents] + 0, 5 ) * 5
+			RETURN
+				IF (
+					HASONEVALUE ( 'Asset'[Asset] ) && Findings > 0,
+					CriticalityPoints + ExposurePoints + Findings * 5 + [Open Ransomware Findings] * 10 + IncidentPoints
+				)
+		formatString: #,0
+		displayFolder: 8 Assets and vulnerabilities
+		lineageTag: 172380c8-81ea-5d77-b26d-9234cc86650f
+
+	/// Real data. Week 2 incidents. Week 1 was used to learn the rule, so it cannot also be used to judge it.
+	measure 'Rule-Tested Incidents' = CALCULATE ( [Incidents], KEEPFILTERS ( 'Incident'[Noise Rule] <> "Used to learn the rule" ) )
+		formatString: #,0
+		displayFolder: 9 Noise reduction
+		lineageTag: 62f614cc-1c93-5583-8b1d-6d13154f9a38
+
+	/// Real data. Week 2 incidents where every detector had a record of only noise at that client in week 1.
+	measure 'Closable Incidents' = CALCULATE ( [Incidents], KEEPFILTERS ( 'Incident'[Noise Rule] = "Would be closed" ) )
+		formatString: #,0
+		displayFolder: 9 Noise reduction
+		lineageTag: 5759b395-acd9-5ba7-8a51-9f51d6a67968
+
+	/// Real data. Closable incidents as a share of week 2.
+	measure 'Workload Reduction %' = DIVIDE ( [Closable Incidents], [Rule-Tested Incidents] )
+		formatString: 0.0%
+		displayFolder: 9 Noise reduction
+		lineageTag: 72224465-afc0-57b8-bf66-3d45db6e10b8
+
+	/// Real data. Real incidents the rule would have closed by mistake.
+	measure 'Confirmed Missed' = CALCULATE ( [Confirmed Incidents], KEEPFILTERS ( 'Incident'[Noise Rule] = "Would be closed" ) )
+		formatString: #,0
+		displayFolder: 9 Noise reduction
+		lineageTag: 3a1a0bce-2465-5ab1-a260-6a4c7bf30c9d
+
+	/// Real data. Missed incidents as a share of all confirmed incidents in week 2.
+	measure 'Missed %' =
+			DIVIDE (
+				[Confirmed Missed],
+				CALCULATE ( [Confirmed Incidents], KEEPFILTERS ( 'Incident'[Noise Rule] <> "Used to learn the rule" ) )
+			)
+		formatString: 0.0%
+		displayFolder: 9 Noise reduction
+		lineageTag: b4c2ca80-0ccc-5253-8322-d91090ca9090
+
+	/// Real and simulated data. Returns the measure chosen in the Trend Metric slicer. That table has no relationship to the others.
+	measure 'Selected Trend' =
+			SWITCH (
+				SELECTEDVALUE ( 'Trend Metric'[Metric], "Incidents" ),
+				"Incidents", [Incidents],
+				"Confirmed incidents", [Confirmed Incidents],
+				"False positives", [False Positives],
+				"Backlog (simulated)", [Backlog],
+				"SLA breaches (simulated)", [SLA Breaches]
+			)
+		formatString: #,0
+		displayFolder: Report helpers
+		lineageTag: 787582a8-9f69-5dee-8a6c-6202351b9fe0
+
+	/// Real and simulated data. Text that follows the slicer.
+	measure 'Trend Title' = SELECTEDVALUE ( 'Trend Metric'[Metric], "Incidents" ) & " per day"
+		displayFolder: Report helpers
+		lineageTag: 91573e25-4795-5feb-9f31-3dd5050801df
+
+	/// Real data. Writes a sentence from the current figures, so it changes with the slicers.
+	measure Headline =
+			VAR Growth = [Incident Growth %]
+			VAR GrowthText =
+				IF (
+					ISBLANK ( Growth ),
+					"No earlier week to compare. ",
+					"Volume " & IF ( Growth >= 0, "rose ", "fell " ) & FORMAT ( ABS ( Growth ), "0.0%" ) & " against the previous week. "
+				)
+			VAR NoiseText =
+				IF (
+					ISBLANK ( [Workload Reduction %] ),
+					"",
+					FORMAT ( [Workload Reduction %], "0.0%" ) & " of week 2 incidents could be closed automatically, missing "
+						& FORMAT ( [Confirmed Missed] + 0, "#,0" ) & " confirmed ones."
+				)
+			RETURN
+				GrowthText & NoiseText
+		displayFolder: Report helpers
+		lineageTag: 69a20611-3efc-5f5d-8f4c-caa442675c6a
+
+	/// Simulated data. Returns a colour code: green at target, amber from 85%, red below.
+	measure 'SLA Colour' =
+			VAR Result = [SLA Compliance %]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( Result ), "#FFFFFF",
+					Result >= [SLA Target %], "#CFE8D5",
+					Result >= 0.85, "#FBE7B2",
+					"#F4C7C3"
+				)
+		displayFolder: Report helpers
+		lineageTag: 8bc2b610-e0b9-505c-af60-ef0c5c2aaf0e
+
+	/// Real data. Red from 80% false positives, amber from 40%.
+	measure 'Noise Colour' =
+			VAR Result = [Detector False Positive %]
+			RETURN
+				SWITCH ( TRUE (), ISBLANK ( Result ), "#FFFFFF", Result >= 0.8, "#F4C7C3", Result >= 0.4, "#FBE7B2", "#FFFFFF" )
+		displayFolder: Report helpers
+		lineageTag: 5c5845ca-7031-55b6-af15-f1b316f81950
+
+	/// Simulated data. Amber when 20% slower than peers, green when 20% faster.
+	measure 'Time Index Colour' =
+			VAR Result = [Analyst Time Index]
+			RETURN
+				SWITCH ( TRUE (), ISBLANK ( Result ), "#FFFFFF", Result >= 1.2, "#FBE7B2", Result <= 0.8, "#CFE8D5", "#FFFFFF" )
+		displayFolder: Report helpers
+		lineageTag: 084b5019-4663-534b-87d0-86fb77ca7931
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: f4549678-d4d4-5b46-941d-c2051876abc2
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = User
+
+	partition 'Key Measures' = m
+		mode: import
+		source =
+				#table(type table [Placeholder = text], {{""}})
+
+	annotation PBI_ResultType = Table
+

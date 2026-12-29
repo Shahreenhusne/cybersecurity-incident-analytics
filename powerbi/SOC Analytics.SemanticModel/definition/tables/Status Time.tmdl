@@ -1,0 +1,53 @@
+/// One row per visit to a status, with the hours spent there. Simulated.
+table 'Status Time'
+	lineageTag: 9cc0e611-186b-50d6-83ad-c210887500d6
+
+	column 'Incident Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8477da1e-a03a-5abc-ba00-b7a8449501a7
+		summarizeBy: none
+		sourceColumn: incident_key
+
+		annotation SummarizationSetBy = User
+
+	column Status
+		dataType: string
+		lineageTag: 6ade3696-5e74-5b76-9f8a-f9483a4b0992
+		summarizeBy: none
+		sourceColumn: status
+		sortByColumn: 'Status No'
+
+		annotation SummarizationSetBy = User
+
+	column 'Status No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0a8a0b32-7cec-5520-b48a-607cdca00a6c
+		summarizeBy: none
+		sourceColumn: status_no
+
+		annotation SummarizationSetBy = User
+
+	column 'Hours In Status'
+		dataType: double
+		isHidden
+		lineageTag: be9b4199-6802-5c41-9860-5fabf74b38d3
+		summarizeBy: none
+		sourceColumn: hours_in_status
+
+		annotation SummarizationSetBy = User
+
+	partition 'Status Time' = m
+		mode: import
+		source =
+				let
+					Source = PostgreSQL.Database(ServerName, DatabaseName),
+					Data = Source{[Schema="rpt", Item="fact_status_time"]}[Data]
+				in
+					Data
+
+	annotation PBI_ResultType = Table
+

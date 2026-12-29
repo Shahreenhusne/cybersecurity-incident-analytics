@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "displayName": "Client view",
+      "name": "75a2c164f4d8fb441a83",
+      "children": [
+        "208b7cc288a0f7f11171",
+        "d92bfce0acef83aa4c82"
+      ]
+    },
+    {
+      "displayName": "Team or work list",
+      "name": "132255518d2263734439",
+      "children": [
+        "147f292f5de21af43b18",
+        "67e3e1a5ac5e5110490b"
+      ]
+    }
+  ]
+}
